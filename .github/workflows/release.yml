@@ -1,0 +1,18 @@
+name: Join BT JARVIS
+on:
+  push:
+    paths: [".github/workflows/release.yml"]
+permissions:
+  contents: write
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh release download v1.6.3 -p "part-*"
+      - run: cat part-* > BT-JARVIS-Setup-1.6.3.exe
+      - run: echo "5fe985e1ce421e9569c1ae4eefef1258bdbc21060d32ea59e60ba67f169da1b4  BT-JARVIS-Setup-1.6.3.exe" | sha256sum -c
+      - run: gh release upload v1.6.3 BT-JARVIS-Setup-1.6.3.exe
+      - run: for p in part-*; do gh release delete-asset v1.6.3 "$p" --yes; done
